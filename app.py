@@ -1,16 +1,25 @@
-from flask import Flask, request
+from flask import Flask, request, render_template, jsonify
 import pickle
-app = Flask(__name__)
+app = Flask(__name__, template_folder = "template")
 
-"""@app.route("/")
-def pred():
-    return "it is now working, go for next step, more code added"""
 
-model = pickle.load(open("bus_fare.pkl", "rb"))
+model = pickle.load(open("model/bus_fare.pkl", "rb"))
 
-name = float(request.form.get("name"))
-age = float(request.form.get("p_age"))
-dis = float(request.form.get("distance"))
+@app.route("/", methods = ["GET","POST"])
+def predict():
+    return render_template("index.html") 
+
+@app.route("/predict", method = [ "POST"])
+def predict():
+    name = float(request.form.get('name'))
+    age = float(request.form.get('p_age'))
+    distance = float(request.form.get('distance'))
+
+    data = [[name, age, distance]]
+    pred = model.predict(data)
+
+    return render_template("index.html", prediction_text = f"price is {pred}")
+
 
 if __name__ == "__main__":
     app.run(debug=True)
